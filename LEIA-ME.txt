@@ -1,0 +1,41 @@
+MEU CIFRAS — PRIMEIRA VERSÃO DE TESTE
+
+O que já funciona:
+- Adicionar cifras manualmente.
+- Importar vários arquivos .TXT de uma vez.
+- Salvar as músicas no aparelho (IndexedDB).
+- Pesquisar músicas e artistas.
+- Transpor acordes com sustenidos/bemóis, menores, sétimas e baixos simples.
+- Favoritar, editar e excluir.
+- Rolagem automática com velocidade ajustável.
+- Aumentar/diminuir fonte.
+- Exportar backup em JSON.
+- Interface escura roxa.
+
+COMO PREPARAR UMA CIFRA TXT
+Você pode escrever assim:
+# Título: Nome da música
+# Artista: Nome do artista
+# Tom: G
+[G]Primeira linha da música
+[D]Segunda linha
+[Em]Terceira linha
+[C]Quarta linha
+
+Os cabeçalhos são opcionais. Se não houver cabeçalho, o nome do arquivo será usado como título e o tom inicial será C.
+
+IMPORTANTE SOBRE O TESTE OFFLINE
+Para o modo offline completo e instalação como PWA, abra o projeto por um endereço HTTPS (por exemplo, hospedado no GitHub Pages). O service worker não funciona corretamente abrindo o index.html diretamente pelo gerenciador de arquivos. Depois de abrir uma vez online, o app poderá carregar os arquivos da interface sem internet; as cifras ficam salvas localmente no navegador/aplicativo.
+
+NO ANDROID
+1. Publique os arquivos em um repositório GitHub e ative GitHub Pages, ou use outro servidor HTTPS.
+2. Abra o endereço no Chrome do Android.
+3. Use o menu ⋮ > "Adicionar à tela inicial" ou "Instalar app", se aparecer.
+4. Abra o app e adicione/importa suas cifras.
+5. Teste ativando o modo avião.
+
+LIMITAÇÕES DESTA PRIMEIRA VERSÃO
+- Importa arquivos TXT, não ZIP ainda.
+- A transposição trata os acordes escritos entre colchetes. Escreva, por exemplo, [G/B], [F#m7] ou [Bb].
+- A leitura de cifras de sites não é automática. Cole manualmente apenas conteúdo que você tenha direito de reutilizar.
+- O teste de instalação/offline exige hospedagem HTTPS; abrir o HTML localmente não habilita o service worker.

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#09070d">
+  <meta name="description" content="Sua biblioteca particular de cifras, com transposição e rolagem automática.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>Meu Cifras</title>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="brand-icon">♫</span><div><b>Meu Cifras</b><small>Sua biblioteca musical</small></div></div>
+  <span class="offline"><i></i> Offline</span>
+</header>
+<main>
+  <section id="libraryView">
+    <div class="hero"><div><p class="eyebrow">BIBLIOTECA PARTICULAR</p><h1>Suas músicas,<br><em>do seu jeito.</em></h1></div><div class="hero-note">♫</div></div>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Buscar música ou artista..." aria-label="Buscar música ou artista">
+      <button id="newSong" class="primary">＋ Adicionar cifra</button>
+    </div>
+    <div class="library-head"><h2>Minhas cifras</h2><span id="songCount">0 músicas</span></div>
+    <div id="songList" class="song-list"></div>
+    <div id="empty" class="empty"><div class="empty-icon">♫</div><h3>Sua biblioteca começa aqui</h3><p>Adicione uma cifra ou importe vários arquivos TXT de uma vez.</p><button id="emptyAdd" class="primary">Adicionar primeira cifra</button></div>
+    <div class="import-row"><label class="secondary file-label">⇧ Importar arquivos TXT<input id="fileImport" type="file" accept=".txt,text/plain" multiple hidden></label><button id="exportAll" class="secondary">⇩ Fazer backup</button></div>
+    <p class="hint">Dica: importe vários arquivos .txt de uma vez. Cada arquivo vira uma música.</p>
+  </section>
+
+  <section id="editorView" hidden>
+    <button class="back" data-back>← Biblioteca</button>
+    <p class="eyebrow">NOVA CIFRA</p><h1>Adicionar música</h1>
+    <label>Título<input id="titleInput" placeholder="Nome da música"></label>
+    <label>Artista<input id="artistInput" placeholder="Nome do artista"></label>
+    <label>Tom original<select id="keyInput"></select></label>
+    <label>Cifra <span class="label-note">Use acordes entre colchetes, por exemplo [G] ou [Am]</span><textarea id="lyricsInput" rows="12" placeholder="[G]Primeiro verso&#10;[D]Segundo verso&#10;[Em]Terceiro verso"></textarea></label>
+    <div class="editor-actions"><button id="cancelEdit" class="secondary">Cancelar</button><button id="saveSong" class="primary">Salvar na biblioteca</button></div>
+  </section>
+
+  <section id="songView" hidden>
+    <button class="back" data-back>← Biblioteca</button>
+    <div class="song-title-row"><div><p class="eyebrow">TOCANDO AGORA</p><h1 id="viewTitle"></h1><p id="viewArtist" class="muted"></p></div><button id="favoriteBtn" class="icon-btn" aria-label="Favoritar">♡</button></div>
+    <div class="player-tools">
+      <div class="key-control"><button id="downKey" class="round">−</button><div><small>TOM ATUAL</small><strong id="currentKey">C</strong></div><button id="upKey" class="round">＋</button></div>
+      <div class="font-control"><button id="fontDown" class="secondary small">A−</button><button id="fontUp" class="secondary small">A＋</button></div>
+    </div>
+    <div id="lyricsDisplay" class="lyrics"></div>
+    <div class="scroll-panel">
+      <div class="scroll-top"><b>Rolagem automática</b><span id="scrollState">Pausada</span></div>
+      <div class="scroll-actions"><button id="scrollToggle" class="primary">▶ Iniciar</button><button id="scrollReset" class="secondary">↺ Reiniciar</button></div>
+      <label class="speed-label">Velocidade <span id="speedValue">Média</span><input id="speed" type="range" min="1" max="5" value="3"></label>
+    </div>
+    <div class="song-actions"><button id="editSong" class="secondary">Editar cifra</button><button id="deleteSong" class="danger">Excluir</button></div>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body></html>
