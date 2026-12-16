@@ -21,6 +21,12 @@
       <input id="search" type="search" placeholder="Buscar música ou artista..." aria-label="Buscar música ou artista">
       <button id="newSong" class="primary">＋ Adicionar cifra</button>
     </div>
+    <section class="link-import">
+      <div class="link-import-heading"><div><p class="eyebrow">IMPORTAÇÃO ONLINE</p><h2>Importar pelo link</h2></div><span class="link-symbol">↗</span></div>
+      <p class="muted">Cole o endereço de uma música do Cifra Club. Confira a prévia antes de salvar.</p>
+      <div class="link-import-controls"><input id="cifraUrl" type="url" placeholder="https://www.cifraclub.com.br/artista/musica/" aria-label="Link da cifra"><button id="fetchCifra" class="primary">Buscar cifra</button></div>
+      <p id="importStatus" class="import-status" role="status"></p>
+    </section>
     <div class="library-head"><h2>Minhas cifras</h2><span id="songCount">0 músicas</span></div>
     <div id="songList" class="song-list"></div>
     <div id="empty" class="empty"><div class="empty-icon">♫</div><h3>Sua biblioteca começa aqui</h3><p>Adicione uma cifra ou importe vários arquivos TXT de uma vez.</p><button id="emptyAdd" class="primary">Adicionar primeira cifra</button></div>
