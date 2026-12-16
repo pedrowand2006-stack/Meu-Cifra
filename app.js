@@ -31,7 +31,7 @@ function parseCifraClubText(raw,url){
   const artistMatch=text.match(/^(?:Artist|Artista):\s*(.+)$/mi);
   if(artistMatch)artist=artistMatch[1].trim();
   const keyMatch=text.match(/^(?:Tom|Tonalidade|Key):\s*([A-G](?:#|b)?m?)\s*$/mi);
-  if(keyMatch)key=normalizeRoot(keyMatch[1].replace(/m$/,""))+(keyMatch[1].endsWith("m")?"m":"");
+  if(keyMatch)key=normalizeRoot(keyMatch[1].replace(/m$/,""));
   let start=0;
   const headingIndex=lines.findIndex(line=>/^#\s+/.test(line));
   if(headingIndex>=0){title=title||lines[headingIndex].replace(/^#+\s*/,"").trim();start=headingIndex+1}
@@ -41,7 +41,7 @@ function parseCifraClubText(raw,url){
   body=body.replace(/^#+\s*(?:Cifra|Letra|Acordes)\s*$/gim,"").trim();
   body=body.replace(/\n{3,}/g,"\n\n");
   if(!title){const path=new URL(url).pathname.split("/").filter(Boolean);title=(path[path.length-1]||"Nova cifra").replace(/\.html?$/i,"").replace(/[-_]/g," ").replace(/\b\w/g,c=>c.toUpperCase())}
-  if(!artist){const m=text.match(/(?:^|\n)(?:Artista|Artist)\s*[:\-]\s*([^\n]+)/i);if(m)artist=m[1].trim()}
+  if(!artist){const m=text.match(/(?:^|\n)(?:Artista|Artist)\s*[:\-]\s*([^\n]+)/i);if(m)artist=m[1].trim()}\n  if(!artist){const parts=new URL(url).pathname.split("/").filter(Boolean);if(parts.length>1)artist=parts[0].replace(/[-_]/g," ").replace(/\\b\\w/g,c=>c.toUpperCase())}
   return {title,artist,key,lyrics:body};
 }
 async function importFromCifraClub(){
