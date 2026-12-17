@@ -1,65 +1,286 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#09070d">
-  <meta name="description" content="Sua biblioteca particular de cifras, com transposição e rolagem automática.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
-  <title>Meu Cifras</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Minhas Cifras</title>
+<style>
+:root{--roxo:#6d28d9;--cifra:#9358ee;--linha:#24202c;--card:#0e0c12}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#eee;font:16px system-ui,sans-serif;padding:0 14px calc(90px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;background:#000;padding:12px 0 8px;z-index:2;border-bottom:1px solid var(--linha)}
+h1{font-size:20px;margin:0 0 8px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button,.btn{background:var(--roxo);color:#fff;border:0;border-radius:8px;padding:10px 13px;font:inherit;cursor:pointer}
+button.sec{background:var(--card);border:1px solid var(--roxo)}
+input,textarea,select{width:100%;background:var(--card);color:#eee;border:1px solid var(--linha);border-radius:8px;padding:11px;font:inherit;margin:6px 0}
+textarea{font:14px ui-monospace,Menlo,Consolas,monospace;min-height:45vh;white-space:pre;overflow:auto}
+.item{display:flex;gap:6px;border-bottom:1px solid var(--linha);padding:8px 0;align-items:center}
+.item .t{flex:1;cursor:pointer;min-width:0}
+.item small{display:block;color:#999}
+#cifra{font-family:ui-monospace,Menlo,Consolas,monospace;line-height:1.45;white-space:pre;overflow-x:auto;padding-top:10px;padding-bottom:50vh}
+#cifra b{color:var(--cifra)}
+p.dica{color:#999;font-size:14px}
+</style>
 </head>
 <body>
-<header class="top">
-  <div class="brand"><span class="brand-icon">♫</span><div><b>Meu Cifras</b><small>Sua biblioteca musical</small></div></div>
-  <span class="offline"><i></i> Offline</span>
-</header>
-<main>
-  <section id="libraryView">
-    <div class="hero"><div><p class="eyebrow">BIBLIOTECA PARTICULAR</p><h1>Suas músicas,<br><em>do seu jeito.</em></h1></div><div class="hero-note">♫</div></div>
-    <div class="toolbar">
-      <input id="search" type="search" placeholder="Buscar música ou artista..." aria-label="Buscar música ou artista">
-      <button id="newSong" class="primary">＋ Adicionar cifra</button>
-    </div>
-    <section class="link-import">
-      <div class="link-import-heading"><div><p class="eyebrow">IMPORTAÇÃO ONLINE</p><h2>Importar pelo link</h2></div><span class="link-symbol">↗</span></div>
-      <p class="muted">Cole o endereço de uma música do Cifra Club. Confira a prévia antes de salvar.</p>
-      <div class="link-import-controls"><input id="cifraUrl" type="url" placeholder="https://www.cifraclub.com.br/artista/musica/" aria-label="Link da cifra"><button id="fetchCifra" class="primary">Buscar cifra</button></div>
-      <p id="importStatus" class="import-status" role="status"></p>
-    </section>
-    <div class="library-head"><h2>Minhas cifras</h2><span id="songCount">0 músicas</span></div>
-    <div id="songList" class="song-list"></div>
-    <div id="empty" class="empty"><div class="empty-icon">♫</div><h3>Sua biblioteca começa aqui</h3><p>Adicione uma cifra ou importe vários arquivos TXT de uma vez.</p><button id="emptyAdd" class="primary">Adicionar primeira cifra</button></div>
-    <div class="import-row"><label class="secondary file-label">⇧ Importar arquivos TXT<input id="fileImport" type="file" accept=".txt,text/plain" multiple hidden></label><button id="exportAll" class="secondary">⇩ Fazer backup</button></div>
-    <p class="hint">Dica: importe vários arquivos .txt de uma vez. Cada arquivo vira uma música.</p>
-  </section>
+<div id="app"></div>
+<script>
+'use strict';
+const CHAVE='minhasCifras.v1';
+const EXEMPLO={id:'ex',titulo:'Exemplo (pode apagar)',artista:'Teste',tom:0,texto:
+`[Intro] C  G/B  Am7  F
 
-  <section id="editorView" hidden>
-    <button class="back" data-back>← Biblioteca</button>
-    <p class="eyebrow">NOVA CIFRA</p><h1>Adicionar música</h1>
-    <label>Título<input id="titleInput" placeholder="Nome da música"></label>
-    <label>Artista<input id="artistInput" placeholder="Nome do artista"></label>
-    <label>Tom original<select id="keyInput"></select></label>
-    <label>Cifra <span class="label-note">Use acordes entre colchetes, por exemplo [G] ou [Am]</span><textarea id="lyricsInput" rows="12" placeholder="[G]Primeiro verso&#10;[D]Segundo verso&#10;[Em]Terceiro verso"></textarea></label>
-    <div class="editor-actions"><button id="cancelEdit" class="secondary">Cancelar</button><button id="saveSong" class="primary">Salvar na biblioteca</button></div>
-  </section>
+C                G/B
+  Escreva aqui a sua letra
+Am7              F7M
+  Os acordes ficam em roxo
+Dm7        G7(9)      C
+  E mudam junto com o tom`};
 
-  <section id="songView" hidden>
-    <button class="back" data-back>← Biblioteca</button>
-    <div class="song-title-row"><div><p class="eyebrow">TOCANDO AGORA</p><h1 id="viewTitle"></h1><p id="viewArtist" class="muted"></p></div><button id="favoriteBtn" class="icon-btn" aria-label="Favoritar">♡</button></div>
-    <div class="player-tools">
-      <div class="key-control"><button id="downKey" class="round">−</button><div><small>TOM ATUAL</small><strong id="currentKey">C</strong></div><button id="upKey" class="round">＋</button></div>
-      <div class="font-control"><button id="fontDown" class="secondary small">A−</button><button id="fontUp" class="secondary small">A＋</button></div>
-    </div>
-    <div id="lyricsDisplay" class="lyrics"></div>
-    <div class="scroll-panel">
-      <div class="scroll-top"><b>Rolagem automática</b><span id="scrollState">Pausada</span></div>
-      <div class="scroll-actions"><button id="scrollToggle" class="primary">▶ Iniciar</button><button id="scrollReset" class="secondary">↺ Reiniciar</button></div>
-      <label class="speed-label">Velocidade <span id="speedValue">Média</span><input id="speed" type="range" min="1" max="5" value="3"></label>
-    </div>
-    <div class="song-actions"><button id="editSong" class="secondary">Editar cifra</button><button id="deleteSong" class="danger">Excluir</button></div>
-  </section>
-</main>
-<div id="toast" role="status"></div>
-<script src="app.js"></script>
-</body></html>
+let db={musicas:[EXEMPLO],listas:[],fonte:15};
+try{const s=localStorage.getItem(CHAVE);if(s)db=JSON.parse(s)}catch(e){}
+const salvar=()=>{try{localStorage.setItem(CHAVE,JSON.stringify(db))}catch(e){alert('Não consegui salvar neste navegador. Faça um backup!')}};
+const novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const app=document.getElementById('app');
+
+/* ---------- acordes ---------- */
+const SUS=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const BEM=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
+const BASE={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const ACORDE=/^[A-G][#b]?(?:maj|min|dim|aug|sus|add|m|M|º|°|ø|\d|\+|-|#|b|\([^()\s]*\))*(?:\/(?:[A-G][#b]?|\d{1,2}[+\-M]?))*(?:\([^()\s]*\))?$/;
+const NEUTRO=/^(\||%|-+|–|\(|\)|x\d+|\d+x|\(\d+x\)|\(x\d+\)|N\.C\.)$/i;
+const limpa=t=>t.replace(/^\((?=[A-G])/,'').replace(/^([^(]*)\)$/,'$1');
+function ehLinhaDeAcordes(l){
+  const resto=l.replace(/^\s*(\[[^\]]*\]|(intro|solo|final|refr[aã]o|ponte)\s*:)/i,'');
+  const t=resto.trim().split(/\s+/).filter(Boolean);
+  if(!t.length)return false;
+  let n=0;
+  for(const x of t){if(ACORDE.test(limpa(x)))n++;else if(!NEUTRO.test(x))return false}
+  return n>0;
+}
+function nota(n,semi,bemol){
+  const i=(BASE[n[0]]+(n[1]==='#'?1:n[1]==='b'?-1:0)+semi+120)%12;
+  return (bemol?BEM:SUS)[i];
+}
+function transpor(ac,semi,bemol){
+  if(!semi)return ac;
+  return ac.replace(/(^\(?|\/)([A-G][#b]?)/g,(m,p,n)=>p+nota(n,semi,bemol));
+}
+function linhaAcordes(l,semi,bemol){
+  const prefixo=(l.match(/^\s*(\[[^\]]*\]|(intro|solo|final|refr[aã]o|ponte)\s*:)/i)||[''])[0];
+  let saida=esc(prefixo),col=prefixo.length;
+  const re=/\S+/g;re.lastIndex=prefixo.length;let m;
+  while((m=re.exec(l))){
+    const ok=ACORDE.test(limpa(m[0]));
+    const txt=ok?transpor(m[0],semi,bemol):m[0];
+    const esp=Math.max(m.index-col,col?1:0);
+    saida+=' '.repeat(esp)+(ok?'<b>'+esc(txt)+'</b>':esc(txt));
+    col+=esp+txt.length;
+  }
+  return saida;
+}
+const render=(texto,semi,bemol)=>texto.split('\n').map(l=>LINHA_TOM.test(l)?esc(l).replace(LINHA_TOM,(x,p,n,m)=>p+'<b>'+transpor(n,semi,bemol)+m+'</b>'):ehLinhaDeAcordes(l)?linhaAcordes(l,semi,bemol):esc(l)).join('\n');
+const LINHA_TOM=/^(\s*tom\s*:\s*)([A-G][#b]?)(m?)(?![\w#])/i;
+function tomDe(texto){
+  for(const l of texto.split('\n')){const t=l.match(LINHA_TOM);if(t)return {nota:t[2],menor:t[3]}}
+  for(const l of texto.split('\n')){
+    if(!ehLinhaDeAcordes(l))continue;
+    for(const x of l.replace(/\[[^\]]*\]/,'').trim().split(/\s+/)){
+      const m=limpa(x).match(/^([A-G][#b]?)(m(?!aj))?/);
+      if(m&&ACORDE.test(limpa(x)))return {nota:m[1],menor:m[2]||''};
+    }
+  }
+}
+
+/* ---------- telas ---------- */
+let rolando=null,trava=null,listaAtual='';
+function parar(){cancelAnimationFrame(rolando);rolando=null}
+function soltar(){if(trava){trava.release().catch(()=>{});trava=null}}
+
+function inicio(){
+  parar();soltar();
+  const lista=db.listas.find(l=>l.id===listaAtual);
+  if(!lista)listaAtual='';
+  app.innerHTML=`<header><h1>🎸 Minhas Cifras</h1>
+  <div class="row"><button id="nova">+ Música</button><button class="sec" id="nl">+ Playlist</button>
+  <button class="sec" id="lote">Importar várias</button><button class="sec" id="exp">Backup</button><button class="sec" id="imp">Restaurar</button></div>
+  <select id="sel"><option value="">Todas as músicas</option>${db.listas.map(l=>`<option value="${l.id}" ${l.id===listaAtual?'selected':''}>${esc(l.nome)} (${l.ids.length})</option>`).join('')}</select>
+  <input id="busca" placeholder="Buscar música ou artista">
+  ${lista?'<div class="row"><button class="sec" id="add">Adicionar música</button><button class="sec" id="del">Apagar playlist</button></div>':''}</header>
+  <div id="itens"></div><input type="file" id="arq" accept=".json" hidden>`;
+  const $=id=>document.getElementById(id);
+  function itens(){
+    const q=$('busca').value.toLowerCase();
+    let ms=lista?lista.ids.map(i=>db.musicas.find(m=>m.id===i)).filter(Boolean):[...db.musicas].sort((a,b)=>a.titulo.localeCompare(b.titulo));
+    ms=ms.filter(m=>(m.titulo+' '+m.artista).toLowerCase().includes(q));
+    $('itens').innerHTML=ms.map(m=>`<div class="item" data-id="${m.id}"><div class="t">${esc(m.titulo)}<small>${esc(m.artista)}</small></div>
+    ${lista?'<button class="sec" data-a="up">↑</button><button class="sec" data-a="rm">✕</button>':''}</div>`).join('')||'<p class="dica">Nenhuma música aqui ainda.</p>';
+  }
+  itens();
+  $('busca').oninput=itens;
+  $('sel').onchange=e=>{listaAtual=e.target.value;inicio()};
+  $('itens').onclick=e=>{
+    const it=e.target.closest('.item');if(!it)return;
+    const id=it.dataset.id,a=e.target.dataset.a;
+    if(!a)return ver(id);
+    const i=lista.ids.indexOf(id);
+    if(a==='rm')lista.ids.splice(i,1);
+    else if(i>0)[lista.ids[i-1],lista.ids[i]]=[lista.ids[i],lista.ids[i-1]];
+    salvar();inicio();
+  };
+  $('nova').onclick=()=>editar();
+  $('lote').onclick=importarVarias;
+  $('nl').onclick=()=>{const n=prompt('Nome da playlist:');if(!n)return;const l={id:novoId(),nome:n,ids:[]};db.listas.push(l);listaAtual=l.id;salvar();inicio()};
+  if(lista){
+    $('add').onclick=()=>escolher(lista);
+    $('del').onclick=()=>{if(confirm('Apagar a playlist? As músicas continuam salvas.')){db.listas=db.listas.filter(l=>l!==lista);listaAtual='';salvar();inicio()}};
+  }
+  $('exp').onclick=()=>{
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));
+    a.download='backup-cifras.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  };
+  $('imp').onclick=()=>$('arq').click();
+  $('arq').onchange=async e=>{
+    try{
+      const n=JSON.parse(await e.target.files[0].text());
+      if(!Array.isArray(n.musicas)||!Array.isArray(n.listas))throw 0;
+      for(const [alvo,novos] of [[db.musicas,n.musicas],[db.listas,n.listas]])
+        for(const x of novos){
+          if(!/^\w+$/.test(x.id))throw 0;
+          const i=alvo.findIndex(y=>y.id===x.id);i<0?alvo.push(x):alvo[i]=x;
+        }
+      salvar();inicio();alert('Backup restaurado.');
+    }catch(err){alert('Esse arquivo não é um backup válido.')}
+  };
+}
+
+const arruma=t=>t.replace(/\r/g,'').replace(/\t/g,'    ').replace(/\u00a0/g,' ');
+function importarVarias(){
+  app.innerHTML=`<header><div class="row"><button id="s">Importar</button><button class="sec" id="c">Cancelar</button></div></header>
+  <p class="dica">Antes de cada música, escreva uma linha assim:<br><b>### Nome da música - Artista</b><br>Embaixo, cole a cifra. Repita para as próximas.</p>
+  <input id="p" placeholder="Nome da playlist (opcional)">
+  <textarea id="x" wrap="off"></textarea>`;
+  const $=i=>document.getElementById(i);
+  const atual=db.listas.find(l=>l.id===listaAtual);
+  if(atual)$('p').value=atual.nome;
+  $('c').onclick=inicio;
+  $('s').onclick=()=>{
+    const blocos=arruma($('x').value).split(/^###/m).slice(1);
+    const novas=[];
+    for(const b of blocos){
+      const [cab,...resto]=b.split('\n');
+      const texto=resto.join('\n').replace(/^\n+|\s+$/g,'');
+      const [titulo,...art]=cab.split(' - ');
+      if(titulo.trim()&&texto)novas.push({id:novoId(),titulo:titulo.trim(),artista:art.join(' - ').trim(),texto,tom:0});
+    }
+    if(!novas.length||novas.length!==blocos.length)return alert('Confira: cada música precisa de uma linha ### com o nome e da cifra embaixo.');
+    db.musicas.push(...novas);
+    const nome=$('p').value.trim();
+    if(nome){
+      let l=db.listas.find(l=>l.nome===nome);
+      if(!l){l={id:novoId(),nome,ids:[]};db.listas.push(l)}
+      l.ids.push(...novas.map(m=>m.id));listaAtual=l.id;
+    }
+    salvar();inicio();alert(novas.length+' música(s) importada(s).');
+  };
+}
+
+function escolher(lista){
+  app.innerHTML=`<header><h1>Adicionar a ${esc(lista.nome)}</h1><button id="ok">Concluir</button></header>`+
+  db.musicas.map(m=>`<label class="item"><input type="checkbox" style="width:auto" value="${m.id}" ${lista.ids.includes(m.id)?'checked':''}><span class="t">${esc(m.titulo)}<small>${esc(m.artista)}</small></span></label>`).join('');
+  app.querySelectorAll('input').forEach(c=>c.onchange=()=>{
+    if(c.checked)lista.ids.push(c.value);else lista.ids=lista.ids.filter(i=>i!==c.value);salvar();
+  });
+  document.getElementById('ok').onclick=inicio;
+}
+
+function editar(id){
+  parar();
+  const m=db.musicas.find(x=>x.id===id)||{titulo:'',artista:'',texto:'',tom:0};
+  app.innerHTML=`<header><div class="row"><button id="s">Salvar</button><button class="sec" id="c">Cancelar</button></div></header>
+  <input id="k" placeholder="Link do Cifra Club (opcional)" value="${esc(m.link||'')}">
+  <input id="t" placeholder="Nome da música" value="${esc(m.titulo)}">
+  <input id="a" placeholder="Artista" value="${esc(m.artista)}">
+  <textarea id="x" wrap="off" placeholder="Cole aqui a cifra (acordes em cima da letra)"></textarea>`;
+  const $=i=>document.getElementById(i);
+  $('x').value=m.texto;
+  $('k').oninput=()=>{
+    const r=$('k').value.match(/cifraclub\.com(?:\.br)?\/([a-z0-9-]+)\/([a-z0-9-]+)/i);if(!r)return;
+    const nome=x=>x.split('-').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+    if(!$('a').value)$('a').value=nome(r[1]);
+    if(!$('t').value)$('t').value=nome(r[2]);
+  };
+  $('c').onclick=()=>id?ver(id):inicio();
+  $('s').onclick=()=>{
+    const texto=arruma($('x').value);
+    if(!$('t').value.trim()||!texto.trim())return alert('Preencha o nome e a cifra.');
+    Object.assign(m,{link:$('k').value.trim(),titulo:$('t').value.trim(),artista:$('a').value.trim(),texto});
+    if(!m.id){m.id=novoId();db.musicas.push(m);const l=db.listas.find(l=>l.id===listaAtual);if(l)l.ids.push(m.id)}
+    salvar();ver(m.id);
+  };
+}
+
+function ver(id){
+  parar();
+  const m=db.musicas.find(x=>x.id===id);
+  const lista=db.listas.find(l=>l.id===listaAtual);
+  const pos=lista?lista.ids.indexOf(id):-1;
+  app.innerHTML=`<header><div class="row"><button id="v">←</button><div style="flex:1"><b>${esc(m.titulo)}</b><br><small>${esc(m.artista)}</small></div>
+  ${pos>0?'<button class="sec" id="ant">‹</button>':''}${pos>=0&&pos<lista.ids.length-1?'<button class="sec" id="prox">›</button>':''}</div>
+  <div class="row" style="margin-top:8px"><button id="menos">− ½</button><button class="sec" id="tom"></button><button id="mais">+ ½</button>
+  <button class="sec" id="fm">A−</button><button class="sec" id="fM">A+</button></div>
+  <div class="row" style="margin-top:6px"><button id="rolar">▶ Rolar</button><input type="range" id="vel" min="5" max="60" value="${m.vel||15}" style="flex:1;width:auto;accent-color:var(--roxo)">
+  <button class="sec" id="ed">Editar</button><button class="sec" id="ap">Apagar</button></div></header><div id="cifra"></div>`;
+  const $=i=>document.getElementById(i);
+  const orig=tomDe(m.texto);
+  function pintar(){
+    let bemol=/[A-G]b/.test(m.texto),rotulo=(m.tom>0?'+':'')+m.tom;
+    if(orig){
+      const n=nota(orig.nota,m.tom,true);
+      if(m.tom)bemol=(orig.menor?['C','D','F','G','Bb','Eb','Ab']:['F','Bb','Eb','Ab','Db']).includes(n);
+      rotulo='Tom: '+transpor(orig.nota,m.tom,bemol)+orig.menor;
+    }
+    $('tom').textContent=rotulo;
+    $('cifra').style.fontSize=db.fonte+'px';
+    $('cifra').innerHTML=render(m.texto,m.tom,bemol);
+  }
+  pintar();window.scrollTo(0,0);
+  const mudar=d=>{m.tom=(m.tom+d)%12;salvar();pintar()};
+  $('menos').onclick=()=>mudar(-1);
+  $('mais').onclick=()=>mudar(1);
+  $('tom').onclick=()=>{m.tom=0;salvar();pintar()};
+  const fonte=d=>{db.fonte=Math.min(28,Math.max(10,db.fonte+d));salvar();pintar()};
+  $('fm').onclick=()=>fonte(-1);$('fM').onclick=()=>fonte(1);
+  $('vel').onchange=e=>{m.vel=+e.target.value;salvar()};
+  $('rolar').onclick=async()=>{
+    if(rolando){parar();soltar();$('rolar').textContent='▶ Rolar';return}
+    $('rolar').textContent='❚❚ Parar';
+    try{trava=await navigator.wakeLock.request('screen')}catch(e){}
+    let antes=performance.now(),resto=0;
+    const passo=agora=>{
+      resto+=(agora-antes)/1000*$('vel').value;antes=agora;
+      const px=Math.floor(resto);if(px){window.scrollBy(0,px);resto-=px}
+      rolando=requestAnimationFrame(passo);
+    };
+    rolando=requestAnimationFrame(passo);
+  };
+  $('v').onclick=inicio;
+  $('ed').onclick=()=>editar(id);
+  $('ap').onclick=()=>{if(!confirm('Apagar esta música?'))return;db.musicas=db.musicas.filter(x=>x!==m);db.listas.forEach(l=>l.ids=l.ids.filter(i=>i!==id));salvar();inicio()};
+  if($('ant'))$('ant').onclick=()=>ver(lista.ids[pos-1]);
+  if($('prox'))$('prox').onclick=()=>ver(lista.ids[pos+1]);
+}
+
+inicio();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
